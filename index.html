@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Pagos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .summary {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+            font-weight: 700;
+            font-size: 16px;
+            padding-top: 10px;
+            border-top: 2px solid #e0e0e0;
+            color: #667eea;
+        }
+
+        .payment-schedule {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .week-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .week-number {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .week-details {
+            text-align: right;
+        }
+
+        .week-payment {
+            font-weight: 700;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .week-breakdown {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .interest-rate-info {
+            background: #e8eaf6;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #5e35b1;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Calculadora de Pagos</h1>
+        
+        <div class="input-group">
+            <label for="monto">Monto de la compra (pesos):</label>
+            <input type="number" id="monto" placeholder="Ej: 600" min="1" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="semanas">Plazo (semanas):</label>
+            <select id="semanas">
+                <option value="">Selecciona el plazo</option>
+                <option value="4">4 semanas (1 mes)</option>
+                <option value="8">8 semanas (2 meses)</option>
+                <option value="12">12 semanas (3 meses)</option>
+                <option value="16">16 semanas (4 meses)</option>
+                <option value="20">20 semanas (5 meses)</option>
+                <option value="24">24 semanas (6 meses)</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="calcular()">Calcular Pagos</button>
+
+        <div class="results" id="results">
+            <div class="interest-rate-info" id="interestInfo"></div>
+            
+            <div class="summary">
+                <div class="summary-item">
+                    <span>Monto total:</span>
+                    <span id="montoTotal">$0.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Intereses totales:</span>
+                    <span id="interesTotal">$0.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Total a pagar:</span>
+                    <span id="totalPagar">$0.00</span>
+                </div>
+            </div>
+
+            <div class="payment-schedule" id="schedule"></div>
+        </div>
+    </div>
+
+    <script>
+        function obtenerTasaInteres(monto) {
+            if (monto <= 500) return 0.10;
+            if (monto <= 1000) return 0.085;
+            if (monto <= 1500) return 0.075;
+            if (monto <= 2000) return 0.07;
+            if (monto <= 3000) return 0.065;
+            return 0.055;
+        }
+
+        function calcular() {
+            const monto = parseFloat(document.getElementById('monto').value);
+            const semanas = parseInt(document.getElementById('semanas').value);
+
+            if (!monto || monto <= 0) {
+                alert('Por favor ingresa un monto válido');
+                return;
+            }
+
+            if (!semanas) {
+                alert('Por favor selecciona un plazo');
+                return;
+            }
+
+            const tasaSemanal = obtenerTasaInteres(monto);
+            const pagoSemanal = monto / semanas;
+            let saldoPendiente = monto;
+            let totalIntereses = 0;
+            const pagos = [];
+
+            for (let semana = 1; semana <= semanas; semana++) {
+                const interesSemana = saldoPendiente * tasaSemanal;
+                const pagoTotal = pagoSemanal + interesSemana;
+                
+                totalIntereses += interesSemana;
+                saldoPendiente -= pagoSemanal;
+
+                pagos.push({
+                    semana: semana,
+                    capital: pagoSemanal,
+                    interes: interesSemana,
+                    total: pagoTotal,
+                    saldo: Math.max(0, saldoPendiente)
+                });
+            }
+
+            mostrarResultados(monto, totalIntereses, pagos, tasaSemanal);
+        }
+
+        function mostrarResultados(monto, totalIntereses, pagos, tasa) {
+            const totalAPagar = monto + totalIntereses;
+
+            document.getElementById('montoTotal').textContent = `$${monto.toFixed(2)}`;
+            document.getElementById('interesTotal').textContent = `$${totalIntereses.toFixed(2)}`;
+            document.getElementById('totalPagar').textContent = `$${totalAPagar.toFixed(2)}`;
+
+            const tasaPorcentaje = (tasa * 100).toFixed(1);
+            document.getElementById('interestInfo').textContent = `Tasa de interés aplicada: ${tasaPorcentaje}% semanal`;
+
+            const scheduleHTML = pagos.map(pago => `
+                <div class="week-item">
+                    <div class="week-number">Semana ${pago.semana}</div>
+                    <div class="week-details">
+                        <div class="week-payment">$${pago.total.toFixed(2)}</div>
+                        <div class="week-breakdown">
+                            Capital: $${pago.capital.toFixed(2)} + Interés: $${pago.interes.toFixed(2)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('schedule').innerHTML = scheduleHTML;
+            document.getElementById('results').classList.add('show');
+        }
+    </script>
+</body>
+</html>
